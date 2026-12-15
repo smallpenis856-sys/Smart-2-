@@ -79,3 +79,39 @@ Runtime UI testing on a physical Android device was not available in the build e
 ## Install note
 
 This APK uses a new local signing certificate (`e1105483…9e792e`). Back up launcher/agenda settings, uninstall the previous modified APK, and then install this APK. If Calendar permission is not already granted, use **Allow Calendar Access** or Android's app permission settings.
+
+---
+
+# Clean agenda grid and fully visible time labels
+
+## Base and output
+
+- Base APK: `SmartLauncher-Refresh-Expenses-Interviews-Removed-signed.apk`
+- Base SHA-256: `2a125c687aac92b15c5dbb550f17b9f4aa56814bd8a163152c33a395e7fd37ec`
+- Output APK: `SmartLauncher-CleanGrid-FullTime-signed.apk`
+- Output size: `23,673,759` bytes
+- Output SHA-256: `acdb7adb071baf2729823e636b2d1e3b72c1f6032f8e1648a9f69324864eaa8e`
+- Reproducible source diff: `0003-clean-grid-and-full-time.patch` (apply with `patch -p1` to the base APK's Apktool `-r` decode)
+
+## Changes
+
+Only `SLAgendaGrid.smali` was changed:
+
+- Removed all hard-coded agenda grid lines: four vertical header separators, four vertical schedule-column separators, and the horizontal line beneath the weekday header. The unused divider/separator methods were deleted as well. Five equal-weight day columns and all event/task cards remain intact.
+- Reduced event/task time text from `12sp` to `9sp` and removed its end-ellipsis truncation. On Android 8.0+ (`SDK_INT >= 26`), uniform single-line auto-sizing from `6sp` to `9sp` shrinks longer time ranges as needed so the full time remains visible. Older supported releases retain the smaller `9sp` single-line label without ellipsis.
+- Event titles, completion controls, click handlers, colors, Calendar sync, and all previous feature removals are unchanged.
+
+## Verification
+
+- Rebuilt and disassembled `classes4.dex`: all 197 smali files match the patched source byte-for-byte; only `SLAgendaGrid.build()` and `makeBlock()` changed, plus the two deleted line-drawing methods.
+- Replaying `0003-clean-grid-and-full-time.patch` on a clean base decode reproduces the exact final source.
+- Compared all 1,463 non-signature entries directly between the signed base and signed output: only `classes4.dex` content differs. Manifest, resources, assets, native libraries, and `classes.dex`/`classes2.dex`/`classes3.dex` are byte-identical.
+- `classes4.dex` is `235,440` bytes; header size, SHA-1 signature, Adler-32 checksum, Androguard parsing, ZIP CRCs, stored-entry alignment, and native-library alignment pass.
+- Official `apksigner` and independent cryptographic verification pass for JAR/v1, v2, and v3.
+- Signer certificate SHA-256 remains `e1105483dbc49032633ba8f711569fc3e1f570ba5e83b5ccecbf66cef99e792e`, identical to the immediate base APK.
+
+Runtime UI testing on a physical Android device was not available in the build environment.
+
+## Install note
+
+Because this build reuses the immediate base APK's signing identity, it can be installed directly as an update over `SmartLauncher-Refresh-Expenses-Interviews-Removed-signed.apk`. If upgrading from an older build with a different certificate, back up settings, uninstall that build first, and then install this APK.
