@@ -1,0 +1,20 @@
+--- a/smali_classes4/SLAgendaStore.smali
++++ b/smali_classes4/SLAgendaStore.smali
+@@ -672,8 +672,6 @@
+ 
+     .line 329
+     :goto_3
+-    new-instance v12, Ljava/util/Calendar;
+-
+     invoke-static {}, Ljava/util/Calendar;->getInstance()Ljava/util/Calendar;
+ 
+     move-result-object v12
+@@ -694,8 +692,6 @@
+ 
+     sub-long v21, v19, v21
+ 
+-    new-instance v12, Ljava/util/Calendar;
+-
+     invoke-static {}, Ljava/util/Calendar;->getInstance()Ljava/util/Calendar;
+ 
+     move-result-object v12
